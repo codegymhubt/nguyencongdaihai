@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý sinh viên</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f5f5f5;
+        }
+
+        .container {
+            width: 90%;
+            margin: auto;
+            margin-top: 30px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .form-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        button {
+            padding: 12px 20px;
+            background: blue;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        table th,
+        table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+
+        table th {
+            background: blue;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>HỆ THỐNG QUẢN LÝ SINH VIÊN</h1>
+
+    <div class="form-box">
+        <input type="text" id="masv" placeholder="Mã sinh viên">
+
+        <input type="text" id="hoten" placeholder="Họ tên">
+
+        <input type="text" id="lop" placeholder="Lớp">
+
+        <input type="email" id="email" placeholder="Email">
+
+        <button onclick="themSinhVien()">Thêm sinh viên</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Mã SV</th>
+                <th>Họ tên</th>
+                <th>Lớp</th>
+                <th>Email</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+
+        <tbody id="studentList"></tbody>
+    </table>
+
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  getDocs,
+  deleteDoc,
+  doc
+} from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCuYC5vdYhK-thd0MWlc56-hdxz-eKZuXM",
+  authDomain: "doandtdm-20eb1.firebaseapp.com",
+  projectId: "doandtdm-20eb1",
+  storageBucket: "doandtdm-20eb1.firebasestorage.app",
+  messagingSenderId: "225278947264",
+  appId: "1:225278947264:web:10de7e726baf519babe225",
+  measurementId: "G-ZS8R0TXHT7"
+};
+
+const app = initializeApp(firebaseConfig);
+
+const db = getFirestore(app);
+
+const studentList = document.getElementById('studentList');
+
+window.themSinhVien = async function () {
+
+    const masv = document.getElementById('masv').value;
+    const hoten = document.getElementById('hoten').value;
+    const lop = document.getElementById('lop').value;
+    const email = document.getElementById('email').value;
+
+    await addDoc(collection(db, 'sinhvien'), {
+        masv,
+        hoten,
+        lop,
+        email
+    });
+
+    alert('Thêm thành công');
+
+    location.reload();
+}
+
+async function loadSinhVien() {
+
+    studentList.innerHTML = '';
+
+    const querySnapshot = await getDocs(collection(db, 'sinhvien'));
+
+    querySnapshot.forEach((docItem) => {
+
+        const data = docItem.data();
+
+        studentList.innerHTML += `
+            <tr>
+                <td>${data.masv}</td>
+                <td>${data.hoten}</td>
+                <td>${data.lop}</td>
+                <td>${data.email}</td>
+                <td>
+                    <button onclick="xoaSinhVien('${docItem.id}')">
+                    Xóa
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+window.xoaSinhVien = async function(id) {
+
+    await deleteDoc(doc(db, 'sinhvien', id));
+
+    alert('Đã xóa');
+
+    location.reload();
+}
+
+loadSinhVien();
+
+</script>
+
+</body>
+</html>
